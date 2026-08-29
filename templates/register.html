@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Register | AI Resume Screening System</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <style>
+      /* ================================
+           PASSWORD FIELD
+        ================================= */
+
+      .password-wrapper {
+        position: relative;
+        width: 100%;
+      }
+
+      .password-wrapper input {
+        width: 100%;
+        padding: 12px 45px 12px 12px;
+      }
+
+      /* ================================
+           PASSWORD SHOW/HIDE BUTTON
+        ================================= */
+
+      .login-box .password-toggle {
+        position: absolute;
+
+        right: 10px;
+        top: 50%;
+
+        transform: translateY(-50%);
+
+        width: 32px;
+        height: 32px;
+
+        margin: 0;
+        padding: 0;
+
+        border: none;
+        background: transparent;
+
+        color: #555;
+
+        font-size: 17px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        cursor: pointer;
+
+        box-shadow: none;
+      }
+
+      .login-box .password-toggle:hover {
+        background: transparent;
+        color: #000;
+      }
+
+      /* ================================
+           PASSWORD REQUIREMENTS
+        ================================= */
+
+      .password-requirements {
+        margin-top: 7px;
+        margin-bottom: 15px;
+
+        font-size: 12px;
+        color: #666;
+
+        line-height: 1.5;
+      }
+
+      .password-requirements p {
+        margin: 2px 0;
+      }
+
+      /* ================================
+           ROLE INFORMATION
+        ================================= */
+
+      .role-info {
+        font-size: 12px;
+        color: #666;
+
+        margin-top: 6px;
+        margin-bottom: 5px;
+
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="login-container">
+      <div class="login-box">
+        <h1>Create Account</h1>
+
+        <p class="subtitle">AI Resume Screening System</p>
+
+        <!-- ================================
+             FLASH MESSAGES
+        ================================= -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %} {% for
+        category, message in messages %}
+
+        <div class="message {{ category }}">{{ message }}</div>
+
+        {% endfor %} {% endwith %}
+
+        <!-- ================================
+             REGISTRATION FORM
+        ================================= -->
+
+        <form method="POST" action="{{ url_for('register') }}">
+          <!-- FULL NAME -->
+
+          <label for="name"> Full Name </label>
+
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+          />
+
+          <!-- EMAIL -->
+
+          <label for="email"> Email </label>
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+          />
+
+          <!-- PASSWORD -->
+
+          <label for="password"> Password </label>
+
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              onclick="togglePassword('password', this)"
+              aria-label="Show password"
+              title="Show password"
+            >
+              👁
+            </button>
+          </div>
+
+          <!-- PASSWORD REQUIREMENTS -->
+
+          <div class="password-requirements">
+            <p>• Minimum 8 characters</p>
+
+            <p>• At least one uppercase letter</p>
+
+            <p>• At least one lowercase letter</p>
+
+            <p>• At least one number</p>
+
+            <p>• At least one special character</p>
+          </div>
+
+          <!-- CONFIRM PASSWORD -->
+
+          <label for="confirm_password"> Confirm Password </label>
+
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="confirm_password"
+              name="confirm_password"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              onclick="togglePassword('confirm_password', this)"
+              aria-label="Show password"
+              title="Show password"
+            >
+              👁
+            </button>
+          </div>
+
+          <!-- ROLE -->
+
+          <label for="role"> Register As </label>
+
+          <select id="role" name="role" required>
+            <option value="">Select your role</option>
+
+            <option value="applicant">Applicant</option>
+
+            <option value="recruiter">Recruiter</option>
+          </select>
+
+          <p class="role-info">
+            Admin accounts are created separately by the system administrator.
+          </p>
+
+          <!-- CREATE ACCOUNT -->
+
+          <button type="submit">Create Account</button>
+        </form>
+
+        <!-- LOGIN LINK -->
+
+        <p class="register-text">
+          Already have an account?
+
+          <a href="{{ url_for('login') }}"> Login </a>
+        </p>
+      </div>
+    </div>
+
+    <!-- ================================
+     PASSWORD TOGGLE JAVASCRIPT
+================================= -->
+
+    <script>
+      function togglePassword(fieldId, button) {
+        const passwordField = document.getElementById(fieldId);
+
+        if (passwordField.type === "password") {
+          passwordField.type = "text";
+
+          button.textContent = "🙈";
+
+          button.setAttribute("aria-label", "Hide password");
+
+          button.setAttribute("title", "Hide password");
+        } else {
+          passwordField.type = "password";
+
+          button.textContent = "👁";
+
+          button.setAttribute("aria-label", "Show password");
+
+          button.setAttribute("title", "Show password");
+        }
+      }
+    </script>
+  </body>
+</html>

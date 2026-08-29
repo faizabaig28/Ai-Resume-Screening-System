@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Applicant Dashboard</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="topbar">
+      <h1>Applicant Dashboard</h1>
+
+      <a href="{{ url_for('logout') }}" class="logout-btn"> Logout </a>
+    </header>
+
+    <main>
+      <h2>Welcome, {{ name }}</h2>
+
+      <p>Find suitable jobs and submit your applications.</p>
+
+      <div class="actions">
+        <div class="action-card">
+          <h3>Browse Jobs</h3>
+          <p>View available job opportunities.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>My Applications</h3>
+          <p>Track your submitted applications.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>My Resume</h3>
+          <p>Upload and manage your resume.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>Notifications</h3>
+          <p>View selection and application updates.</p>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

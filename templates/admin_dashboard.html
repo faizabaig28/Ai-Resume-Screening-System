@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Admin Dashboard</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="topbar">
+      <h1>System Administrator</h1>
+
+      <a href="{{ url_for('logout') }}" class="logout-btn"> Logout </a>
+    </header>
+
+    <main>
+      <h2>Welcome, {{ name }}</h2>
+
+      <p>Monitor and oversee the complete recruitment system.</p>
+
+      <section class="stats">
+        <div class="stat-card">
+          <h3>Total Applicants</h3>
+
+          <p>{{ applicant_count }}</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Total Recruiters</h3>
+
+          <p>{{ recruiter_count }}</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>Notifications</h3>
+
+          <p>{{ notification_count }}</p>
+        </div>
+      </section>
+
+      <section class="actions">
+        <div class="action-card">
+          <h3>Manage Users</h3>
+
+          <p>Monitor applicants and recruiters.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>Recruiter Recommendations</h3>
+
+          <p>Review candidates recommended by recruiters.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>Notifications</h3>
+
+          <p>Manage selection and recruitment notifications.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>System Overview</h3>
+
+          <p>Monitor activity across the recruitment platform.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

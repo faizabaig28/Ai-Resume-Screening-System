@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Recruiter Dashboard</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+
+  <body>
+    <header class="topbar">
+      <h1>Recruiter Dashboard</h1>
+
+      <a href="{{ url_for('logout') }}" class="logout-btn"> Logout </a>
+    </header>
+
+    <main>
+      <h2>Welcome, {{ name }}</h2>
+
+      <p>Manage jobs and evaluate applicants using AI screening.</p>
+
+      <div class="actions">
+        <div class="action-card">
+          <h3>Create Job</h3>
+          <p>Create a job and define required skills.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>Applicants</h3>
+          <p>View candidates who applied for your jobs.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>AI Screening</h3>
+          <p>View candidate matching scores and skill gaps.</p>
+        </div>
+
+        <div class="action-card">
+          <h3>Send Recommendation</h3>
+          <p>Recommend selected candidates to the administrator.</p>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
