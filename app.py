@@ -8,16 +8,17 @@ from flask import (
     flash
 )
 
+import json
 import os
 import re
 from functools import wraps
+
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash
 )
 
-# Import our SQLite database functions
-from backend.database import get_db_connection, init_database
+from werkzeug.utils import secure_filename
 
 
 # ============================================================
@@ -31,11 +32,68 @@ app.secret_key = "change-this-secret-key-later"
 
 
 # ============================================================
-# DATABASE INITIALIZATION
+# FILE PATHS
 # ============================================================
 
-# Make sure the database and tables exist
-init_database()
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATA_DIR = os.path.join(BASE_DIR, "data")
+RESUME_FOLDER = os.path.join(BASE_DIR, "resumes")
+
+USERS_FILE = os.path.join(DATA_DIR, "users.json")
+NOTIFICATIONS_FILE = os.path.join(DATA_DIR, "notifications.json")
+
+
+# Create required folders if they don't exist
+os.makedirs(DATA_DIR, exist_ok=True)
+os.makedirs(RESUME_FOLDER, exist_ok=True)
+
+
+# ============================================================
+# RESUME UPLOAD SETTINGS
+# ============================================================
+
+ALLOWED_RESUME_EXTENSIONS = {
+    "pdf",
+    "docx"
+}
+
+
+# ============================================================
+# JSON FILE FUNCTIONS
+# ============================================================
+
+def load_json(filename):
+
+    if not os.path.exists(filename):
+        return []
+
+    try:
+        with open(filename, "r", encoding="utf-8") as file:
+            return json.load(file)
+
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+def save_json(filename, data):
+
+    os.makedirs(
+        os.path.dirname(filename),
+        exist_ok=True
+    )
+
+    with open(
+        filename,
+        "w",
+        encoding="utf-8"
+    ) as file:
+
+        json.dump(
+            data,
+            file,
+            indent=4
+        )
 
 
 # ============================================================
@@ -85,12 +143,12 @@ def login_required(role=None):
                     url_for("login")
                 )
 
+
             # User has wrong role
             if role and session.get("role") != role:
 
                 flash(
-                    "You do not have permission "
-                    "to access this page.",
+                    "You do not have permission to access this page.",
                     "error"
                 )
 
@@ -98,7 +156,11 @@ def login_required(role=None):
                     url_for("home")
                 )
 
-            return function(*args, **kwargs)
+
+            return function(
+                *args,
+                **kwargs
+            )
 
         return wrapper
 
@@ -134,6 +196,7 @@ def home():
                 url_for("applicant_dashboard")
             )
 
+
     return redirect(
         url_for("login")
     )
@@ -143,14 +206,13 @@ def home():
 # LOGIN
 # ============================================================
 
-@app.route("/login", methods=["GET", "POST"])
+@app.route(
+    "/login",
+    methods=["GET", "POST"]
+)
 def login():
 
     if request.method == "POST":
-
-        # ----------------------------------------------------
-        # Get form data
-        # ----------------------------------------------------
 
         email = request.form.get(
             "email",
@@ -185,25 +247,39 @@ def login():
 
 
         # ----------------------------------------------------
-        # Find user in SQLite
+        # Load users
         # ----------------------------------------------------
 
-        connection = get_db_connection()
-
-        user = connection.execute(
-            """
-            SELECT *
-            FROM users
-            WHERE LOWER(email) = LOWER(?)
-            """,
-            (email,)
-        ).fetchone()
-
-        connection.close()
+        users = load_json(
+            USERS_FILE
+        )
 
 
         # ----------------------------------------------------
-        # Account doesn't exist
+        # Find account by email
+        # ----------------------------------------------------
+
+        user = None
+
+        for existing_user in users:
+
+            stored_email = str(
+                existing_user.get(
+                    "email",
+                    ""
+                )
+            ).strip().lower()
+
+
+            if stored_email == email:
+
+                user = existing_user
+
+                break
+
+
+        # ----------------------------------------------------
+        # Account does not exist
         # ----------------------------------------------------
 
         if user is None:
@@ -223,8 +299,12 @@ def login():
         # ----------------------------------------------------
 
         stored_role = str(
-            user["role"]
+            user.get(
+                "role",
+                ""
+            )
         ).strip().lower()
+
 
         if stored_role != selected_role:
 
@@ -244,7 +324,11 @@ def login():
         # Check password
         # ----------------------------------------------------
 
-        stored_password = user["password"]
+        stored_password = user.get(
+            "password",
+            ""
+        )
+
 
         try:
 
@@ -277,9 +361,13 @@ def login():
         session.clear()
 
         session["user_id"] = user["id"]
+
         session["name"] = user["name"]
+
         session["email"] = user["email"]
+
         session["role"] = stored_role
+
 
         flash(
             "Login successful!",
@@ -332,34 +420,37 @@ def login():
 # REGISTRATION
 # ============================================================
 
-@app.route("/register", methods=["GET", "POST"])
+@app.route(
+    "/register",
+    methods=["GET", "POST"]
+)
 def register():
 
     if request.method == "POST":
-
-        # ----------------------------------------------------
-        # Get form data
-        # ----------------------------------------------------
 
         name = request.form.get(
             "name",
             ""
         ).strip()
 
+
         email = request.form.get(
             "email",
             ""
         ).strip().lower()
+
 
         password = request.form.get(
             "password",
             ""
         )
 
+
         confirm_password = request.form.get(
             "confirm_password",
             ""
         )
+
 
         role = request.form.get(
             "role",
@@ -368,7 +459,7 @@ def register():
 
 
         # ----------------------------------------------------
-        # Only Applicant and Recruiter can register
+        # Admin cannot register normally
         # ----------------------------------------------------
 
         if role not in [
@@ -419,7 +510,7 @@ def register():
 
 
         # ----------------------------------------------------
-        # Password requirements
+        # Password strength
         # ----------------------------------------------------
 
         if not valid_password(password):
@@ -436,82 +527,113 @@ def register():
 
 
         # ----------------------------------------------------
-        # Hash password
+        # Load existing users
         # ----------------------------------------------------
 
-        hashed_password = generate_password_hash(
-            password
+        users = load_json(
+            USERS_FILE
         )
 
 
         # ----------------------------------------------------
-        # Insert user into SQLite
+        # Check duplicate email
         # ----------------------------------------------------
 
-        connection = get_db_connection()
+        for user in users:
 
-        try:
-
-            connection.execute(
-                """
-                INSERT INTO users
-                (
-                    name,
-                    email,
-                    password,
-                    role
+            existing_email = str(
+                user.get(
+                    "email",
+                    ""
                 )
-                VALUES (?, ?, ?, ?)
-                """,
-                (
-                    name,
-                    email,
-                    hashed_password,
-                    role
-                )
-            )
+            ).strip().lower()
 
-            connection.commit()
 
-        except Exception as error:
-
-            connection.close()
-
-            # Most likely duplicate email
-            if "UNIQUE constraint failed" in str(error):
+            if existing_email == email:
 
                 flash(
                     "An account with this email already exists.",
                     "error"
                 )
 
-            else:
-
-                print(
-                    "Registration database error:",
-                    error
+                return redirect(
+                    url_for("register")
                 )
 
-                flash(
-                    "Unable to create account. Please try again.",
-                    "error"
-                )
 
-            return redirect(
-                url_for("register")
+        # ----------------------------------------------------
+        # Generate new user ID
+        # ----------------------------------------------------
+
+        if users:
+
+            existing_ids = []
+
+            for user in users:
+
+                try:
+
+                    existing_ids.append(
+                        int(user.get("id", 0))
+                    )
+
+                except (ValueError, TypeError):
+
+                    pass
+
+
+            new_id = (
+                max(existing_ids) + 1
+                if existing_ids
+                else 1
             )
 
-        connection.close()
+        else:
+
+            new_id = 1
 
 
         # ----------------------------------------------------
-        # Registration successful
+        # Create user
         # ----------------------------------------------------
+
+        new_user = {
+
+            "id": new_id,
+
+            "name": name,
+
+            "email": email,
+
+            "password": generate_password_hash(
+                password
+            ),
+
+            "role": role
+
+        }
+
+
+        users.append(
+            new_user
+        )
+
+
+        # ----------------------------------------------------
+        # Save user
+        # ----------------------------------------------------
+
+        save_json(
+            USERS_FILE,
+            users
+        )
+
 
         flash(
             "Registration successful. Please login.",
             "success"
         )
+
 
         return redirect(
             url_for("login")
@@ -527,13 +649,165 @@ def register():
 # APPLICANT DASHBOARD
 # ============================================================
 
-@app.route("/applicant/dashboard")
+@app.route(
+    "/applicant/dashboard"
+)
 @login_required("applicant")
 def applicant_dashboard():
 
     return render_template(
+
         "applicant_dashboard.html",
-        name=session.get("name")
+
+        name=session.get(
+            "name"
+        )
+
+    )
+
+
+# ============================================================
+# APPLICANT RESUME UPLOAD
+# ============================================================
+
+@app.route(
+    "/applicant/upload-resume",
+    methods=["POST"]
+)
+@login_required("applicant")
+def upload_resume():
+
+    # --------------------------------------------------------
+    # Check file exists
+    # --------------------------------------------------------
+
+    if "resume" not in request.files:
+
+        flash(
+            "Please select a resume file.",
+            "error"
+        )
+
+        return redirect(
+            url_for("applicant_dashboard")
+        )
+
+
+    file = request.files["resume"]
+
+
+    # --------------------------------------------------------
+    # Check filename
+    # --------------------------------------------------------
+
+    if file.filename == "":
+
+        flash(
+            "Please select a resume file.",
+            "error"
+        )
+
+        return redirect(
+            url_for("applicant_dashboard")
+        )
+
+
+    # --------------------------------------------------------
+    # Check extension
+    # --------------------------------------------------------
+
+    original_filename = file.filename
+
+
+    extension = os.path.splitext(
+        original_filename
+    )[1].lower().replace(
+        ".",
+        ""
+    )
+
+
+    if extension not in ALLOWED_RESUME_EXTENSIONS:
+
+        flash(
+            "Only PDF and DOCX resume files are allowed.",
+            "error"
+        )
+
+        return redirect(
+            url_for("applicant_dashboard")
+        )
+
+
+    # --------------------------------------------------------
+    # Secure filename
+    # --------------------------------------------------------
+
+    safe_filename = secure_filename(
+        original_filename
+    )
+
+
+    # --------------------------------------------------------
+    # Applicant ID
+    # --------------------------------------------------------
+
+    applicant_id = session.get(
+        "user_id"
+    )
+
+
+    # --------------------------------------------------------
+    # Prevent filename conflicts
+    # --------------------------------------------------------
+
+    filename = (
+        f"applicant_{applicant_id}_"
+        f"{safe_filename}"
+    )
+
+
+    file_path = os.path.join(
+        RESUME_FOLDER,
+        filename
+    )
+
+
+    # --------------------------------------------------------
+    # Save resume
+    # --------------------------------------------------------
+
+    try:
+
+        file.save(
+            file_path
+        )
+
+    except Exception as error:
+
+        print(
+            "Resume upload error:",
+            error
+        )
+
+        flash(
+            "There was a problem uploading your resume.",
+            "error"
+        )
+
+        return redirect(
+            url_for("applicant_dashboard")
+        )
+
+
+    flash(
+        "Resume uploaded successfully!",
+        "success"
+    )
+
+
+    return redirect(
+        url_for("applicant_dashboard")
     )
 
 
@@ -541,13 +815,20 @@ def applicant_dashboard():
 # RECRUITER DASHBOARD
 # ============================================================
 
-@app.route("/recruiter/dashboard")
+@app.route(
+    "/recruiter/dashboard"
+)
 @login_required("recruiter")
 def recruiter_dashboard():
 
     return render_template(
+
         "recruiter_dashboard.html",
-        name=session.get("name")
+
+        name=session.get(
+            "name"
+        )
+
     )
 
 
@@ -555,64 +836,74 @@ def recruiter_dashboard():
 # ADMIN DASHBOARD
 # ============================================================
 
-@app.route("/admin/dashboard")
+@app.route(
+    "/admin/dashboard"
+)
 @login_required("admin")
 def admin_dashboard():
 
-    connection = get_db_connection()
+    users = load_json(
+        USERS_FILE
+    )
 
 
-    # --------------------------------------------------------
-    # Count applicants
-    # --------------------------------------------------------
-
-    applicant_count = connection.execute(
-        """
-        SELECT COUNT(*)
-        FROM users
-        WHERE role = 'applicant'
-        """
-    ).fetchone()[0]
+    notifications = load_json(
+        NOTIFICATIONS_FILE
+    )
 
 
-    # --------------------------------------------------------
-    # Count recruiters
-    # --------------------------------------------------------
+    applicants = [
 
-    recruiter_count = connection.execute(
-        """
-        SELECT COUNT(*)
-        FROM users
-        WHERE role = 'recruiter'
-        """
-    ).fetchone()[0]
+        user
 
+        for user in users
 
-    # --------------------------------------------------------
-    # Count notifications
-    # --------------------------------------------------------
+        if str(
+            user.get(
+                "role",
+                ""
+            )
+        ).lower() == "applicant"
 
-    notification_count = connection.execute(
-        """
-        SELECT COUNT(*)
-        FROM notifications
-        """
-    ).fetchone()[0]
+    ]
 
 
-    connection.close()
+    recruiters = [
+
+        user
+
+        for user in users
+
+        if str(
+            user.get(
+                "role",
+                ""
+            )
+        ).lower() == "recruiter"
+
+    ]
 
 
     return render_template(
+
         "admin_dashboard.html",
 
-        name=session.get("name"),
+        name=session.get(
+            "name"
+        ),
 
-        applicant_count=applicant_count,
+        applicant_count=len(
+            applicants
+        ),
 
-        recruiter_count=recruiter_count,
+        recruiter_count=len(
+            recruiters
+        ),
 
-        notification_count=notification_count
+        notification_count=len(
+            notifications
+        )
+
     )
 
 
@@ -620,15 +911,19 @@ def admin_dashboard():
 # LOGOUT
 # ============================================================
 
-@app.route("/logout")
+@app.route(
+    "/logout"
+)
 def logout():
 
     session.clear()
+
 
     flash(
         "You have been logged out.",
         "success"
     )
+
 
     return redirect(
         url_for("login")

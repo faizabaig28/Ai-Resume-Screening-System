@@ -11,6 +11,59 @@
       rel="stylesheet"
       href="{{ url_for('static', filename='css/style.css') }}"
     />
+
+    <style>
+      .resume-upload {
+        margin-top: 30px;
+        padding: 25px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .resume-upload h3 {
+        margin-bottom: 10px;
+      }
+
+      .resume-upload p {
+        margin-bottom: 18px;
+        color: #666;
+      }
+
+      .resume-upload input[type="file"] {
+        margin-bottom: 15px;
+      }
+
+      .upload-btn {
+        display: inline-block;
+        padding: 10px 18px;
+        background: #222;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .upload-btn:hover {
+        background: #444;
+      }
+
+      .message {
+        padding: 12px;
+        margin-bottom: 20px;
+        border-radius: 6px;
+      }
+
+      .message.success {
+        background: #e5f7e9;
+        color: #176b2c;
+      }
+
+      .message.error {
+        background: #ffe5e5;
+        color: #b00020;
+      }
+    </style>
   </head>
 
   <body>
@@ -25,27 +78,68 @@
 
       <p>Find suitable jobs and submit your applications.</p>
 
+      <!-- ========================================= -->
+      <!-- FLASH MESSAGES -->
+      <!-- ========================================= -->
+
+      {% with messages = get_flashed_messages(with_categories=true) %} {% if
+      messages %} {% for category, message in messages %}
+
+      <div class="message {{ category }}">{{ message }}</div>
+
+      {% endfor %} {% endif %} {% endwith %}
+
+      <!-- ========================================= -->
+      <!-- DASHBOARD CARDS -->
+      <!-- ========================================= -->
+
       <div class="actions">
         <div class="action-card">
           <h3>Browse Jobs</h3>
+
           <p>View available job opportunities.</p>
         </div>
 
         <div class="action-card">
           <h3>My Applications</h3>
+
           <p>Track your submitted applications.</p>
         </div>
 
         <div class="action-card">
           <h3>My Resume</h3>
+
           <p>Upload and manage your resume.</p>
         </div>
 
         <div class="action-card">
           <h3>Notifications</h3>
+
           <p>View selection and application updates.</p>
         </div>
       </div>
+
+      <!-- ========================================= -->
+      <!-- RESUME UPLOAD -->
+      <!-- ========================================= -->
+
+      <section class="resume-upload">
+        <h3>Upload Your Resume</h3>
+
+        <p>Upload your latest resume in PDF or DOCX format.</p>
+
+        <form
+          action="{{ url_for('upload_resume') }}"
+          method="POST"
+          enctype="multipart/form-data"
+        >
+          <input type="file" name="resume" accept=".pdf,.docx" required />
+
+          <br />
+
+          <button type="submit" class="upload-btn">Upload Resume</button>
+        </form>
+      </section>
     </main>
   </body>
 </html>
