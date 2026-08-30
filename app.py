@@ -17,8 +17,10 @@ from werkzeug.security import (
     generate_password_hash,
     check_password_hash
 )
-
 from werkzeug.utils import secure_filename
+
+from backend.resume_parser import extract_resume_text
+from backend.skill_extractor import extract_skills
 
 
 # ============================================================
@@ -37,16 +39,37 @@ app.secret_key = "change-this-secret-key-later"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-DATA_DIR = os.path.join(BASE_DIR, "data")
-RESUME_FOLDER = os.path.join(BASE_DIR, "resumes")
+DATA_DIR = os.path.join(
+    BASE_DIR,
+    "data"
+)
 
-USERS_FILE = os.path.join(DATA_DIR, "users.json")
-NOTIFICATIONS_FILE = os.path.join(DATA_DIR, "notifications.json")
+RESUME_FOLDER = os.path.join(
+    BASE_DIR,
+    "resumes"
+)
+
+USERS_FILE = os.path.join(
+    DATA_DIR,
+    "users.json"
+)
+
+NOTIFICATIONS_FILE = os.path.join(
+    DATA_DIR,
+    "notifications.json"
+)
 
 
 # Create required folders if they don't exist
-os.makedirs(DATA_DIR, exist_ok=True)
-os.makedirs(RESUME_FOLDER, exist_ok=True)
+os.makedirs(
+    DATA_DIR,
+    exist_ok=True
+)
+
+os.makedirs(
+    RESUME_FOLDER,
+    exist_ok=True
+)
 
 
 # ============================================================
@@ -64,12 +87,15 @@ ALLOWED_RESUME_EXTENSIONS = {
 # ============================================================
 
 def load_json(filename):
-
     if not os.path.exists(filename):
         return []
 
     try:
-        with open(filename, "r", encoding="utf-8") as file:
+        with open(
+            filename,
+            "r",
+            encoding="utf-8"
+        ) as file:
             return json.load(file)
 
     except (json.JSONDecodeError, OSError):
@@ -77,7 +103,6 @@ def load_json(filename):
 
 
 def save_json(filename, data):
-
     os.makedirs(
         os.path.dirname(filename),
         exist_ok=True
@@ -88,7 +113,6 @@ def save_json(filename, data):
         "w",
         encoding="utf-8"
     ) as file:
-
         json.dump(
             data,
             file,
@@ -143,7 +167,6 @@ def login_required(role=None):
                     url_for("login")
                 )
 
-
             # User has wrong role
             if role and session.get("role") != role:
 
@@ -155,7 +178,6 @@ def login_required(role=None):
                 return redirect(
                     url_for("home")
                 )
-
 
             return function(
                 *args,
@@ -195,7 +217,6 @@ def home():
             return redirect(
                 url_for("applicant_dashboard")
             )
-
 
     return redirect(
         url_for("login")
@@ -270,7 +291,6 @@ def login():
                 )
             ).strip().lower()
 
-
             if stored_email == email:
 
                 user = existing_user
@@ -305,7 +325,6 @@ def login():
             )
         ).strip().lower()
 
-
         if stored_role != selected_role:
 
             flash(
@@ -328,7 +347,6 @@ def login():
             "password",
             ""
         )
-
 
         try:
 
@@ -361,11 +379,8 @@ def login():
         session.clear()
 
         session["user_id"] = user["id"]
-
         session["name"] = user["name"]
-
         session["email"] = user["email"]
-
         session["role"] = stored_role
 
 
@@ -433,24 +448,20 @@ def register():
             ""
         ).strip()
 
-
         email = request.form.get(
             "email",
             ""
         ).strip().lower()
-
 
         password = request.form.get(
             "password",
             ""
         )
 
-
         confirm_password = request.form.get(
             "confirm_password",
             ""
         )
-
 
         role = request.form.get(
             "role",
@@ -548,7 +559,6 @@ def register():
                 )
             ).strip().lower()
 
-
             if existing_email == email:
 
                 flash(
@@ -574,7 +584,12 @@ def register():
                 try:
 
                     existing_ids.append(
-                        int(user.get("id", 0))
+                        int(
+                            user.get(
+                                "id",
+                                0
+                            )
+                        )
                     )
 
                 except (ValueError, TypeError):
@@ -610,7 +625,6 @@ def register():
             ),
 
             "role": role
-
         }
 
 
@@ -656,13 +670,20 @@ def register():
 def applicant_dashboard():
 
     return render_template(
-
         "applicant_dashboard.html",
 
         name=session.get(
             "name"
-        )
+        ),
 
+        resume_filename=session.get(
+            "resume_filename"
+        ),
+
+        extracted_skills=session.get(
+            "extracted_skills",
+            []
+        )
     )
 
 
@@ -693,6 +714,8 @@ def upload_resume():
         )
 
 
+    # THIS IS THE IMPORTANT FIX:
+    # Get the uploaded file from request.files.
     file = request.files["resume"]
 
 
@@ -717,7 +740,6 @@ def upload_resume():
     # --------------------------------------------------------
 
     original_filename = file.filename
-
 
     extension = os.path.splitext(
         original_filename
@@ -800,8 +822,93 @@ def upload_resume():
         )
 
 
+    # ========================================================
+    # EXTRACT RESUME TEXT
+    # ========================================================
+
+    try:
+
+        resume_text = extract_resume_text(
+            file_path
+        )
+
+    except Exception as error:
+
+        print(
+            "Resume parsing error:",
+            error
+        )
+
+        flash(
+            "Resume was uploaded, but its text could not be extracted.",
+            "error"
+        )
+
+        return redirect(
+            url_for("applicant_dashboard")
+        )
+
+
+    # --------------------------------------------------------
+    # Check extracted text
+    # --------------------------------------------------------
+
+    if not resume_text:
+
+        flash(
+            "Resume uploaded, but no readable text was found.",
+            "error"
+        )
+
+        return redirect(
+            url_for("applicant_dashboard")
+        )
+
+
+    # ========================================================
+    # EXTRACT SKILLS
+    # ========================================================
+
+    try:
+
+        extracted_skills = extract_skills(
+            resume_text
+        )
+
+    except Exception as error:
+
+        print(
+            "Skill extraction error:",
+            error
+        )
+
+        flash(
+            "Resume was uploaded and parsed, but skills could not be extracted.",
+            "error"
+        )
+
+        return redirect(
+            url_for("applicant_dashboard")
+        )
+
+
+    # ========================================================
+    # SAVE RESULTS TEMPORARILY IN SESSION
+    # ========================================================
+
+    session["resume_filename"] = filename
+
+    session["resume_text"] = resume_text
+
+    session["extracted_skills"] = extracted_skills
+
+
+    # ========================================================
+    # SUCCESS
+    # ========================================================
+
     flash(
-        "Resume uploaded successfully!",
+        "Resume uploaded and analyzed successfully!",
         "success"
     )
 
@@ -822,13 +929,11 @@ def upload_resume():
 def recruiter_dashboard():
 
     return render_template(
-
         "recruiter_dashboard.html",
 
         name=session.get(
             "name"
         )
-
     )
 
 
@@ -845,7 +950,6 @@ def admin_dashboard():
     users = load_json(
         USERS_FILE
     )
-
 
     notifications = load_json(
         NOTIFICATIONS_FILE
@@ -885,7 +989,6 @@ def admin_dashboard():
 
 
     return render_template(
-
         "admin_dashboard.html",
 
         name=session.get(
@@ -903,7 +1006,6 @@ def admin_dashboard():
         notification_count=len(
             notifications
         )
-
     )
 
 
@@ -918,12 +1020,10 @@ def logout():
 
     session.clear()
 
-
     flash(
         "You have been logged out.",
         "success"
     )
-
 
     return redirect(
         url_for("login")
