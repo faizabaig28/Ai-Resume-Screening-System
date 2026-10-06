@@ -3,320 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Login - AI Resume Screening System</title>
-
-    <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family: Arial, Helvetica, sans-serif;
-      }
-
-      body {
-        min-height: 100vh;
-        background: #f4f6f8;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 20px;
-      }
-
-      .login-container {
-        width: 100%;
-        max-width: 420px;
-        background: white;
-        padding: 40px;
-        border-radius: 12px;
-        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
-      }
-
-      .title {
-        text-align: center;
-        margin-bottom: 10px;
-        color: #222;
-        font-size: 27px;
-      }
-
-      .subtitle {
-        text-align: center;
-        color: #666;
-        margin-bottom: 30px;
-        font-size: 15px;
-      }
-
-      .form-group {
-        margin-bottom: 20px;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 15px;
-        font-weight: bold;
-        color: #222;
-      }
-
-      input,
-      select {
-        width: 100%;
-        height: 48px;
-        padding: 0 14px;
-        border: 1px solid #ccc;
-        border-radius: 7px;
-        font-size: 15px;
-        outline: none;
-        background: white;
-      }
-
-      input:focus,
-      select:focus {
-        border-color: #555;
-      }
-
-      /* Password field */
-
-      .password-wrapper {
-        position: relative;
-        width: 100%;
-      }
-
-      .password-wrapper input {
-        padding-right: 50px;
-      }
-
-      .toggle-password {
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        transform: translateY(-50%);
-
-        width: 36px;
-        height: 36px;
-
-        border: none;
-        background: transparent;
-
-        cursor: pointer;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        font-size: 18px;
-      }
-
-      .toggle-password:hover {
-        background: #f0f0f0;
-        border-radius: 50%;
-      }
-
-      .login-button {
-        width: 100%;
-        height: 48px;
-
-        border: none;
-        border-radius: 7px;
-
-        background: #222;
-        color: white;
-
-        font-size: 16px;
-        font-weight: bold;
-
-        cursor: pointer;
-
-        margin-top: 5px;
-      }
-
-      .login-button:hover {
-        background: #444;
-      }
-
-      .register-link {
-        text-align: center;
-        margin-top: 25px;
-        color: #555;
-        font-size: 15px;
-      }
-
-      .register-link a {
-        color: #222;
-        font-weight: bold;
-        text-decoration: underline;
-      }
-
-      .register-link a:hover {
-        color: #666;
-      }
-
-      /* Flask flash messages */
-
-      .message {
-        padding: 12px;
-        border-radius: 6px;
-        margin-bottom: 20px;
-        font-size: 14px;
-        text-align: center;
-      }
-
-      .message.error {
-        background: #ffe5e5;
-        color: #b00020;
-        border: 1px solid #ffb5b5;
-      }
-
-      .message.success {
-        background: #e5f7e9;
-        color: #176b2c;
-        border: 1px solid #a8ddb5;
-      }
-
-      .role-info {
-        margin-top: 7px;
-        font-size: 12px;
-        color: #777;
-      }
-
-      @media (max-width: 480px) {
-        .login-container {
-          padding: 30px 22px;
-        }
-
-        .title {
-          font-size: 23px;
-        }
-      }
-    </style>
+    <meta name="theme-color" content="#111827" />
+    <title>Login | AI Resume Screening System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script defer src="{{ url_for('static', filename='js/script.js') }}"></script>
   </head>
-
   <body>
-    <div class="login-container">
-      <h1 class="title">AI Resume Screening System</h1>
-
-      <p class="subtitle">Login to your account</p>
-
-      <!-- ========================================= -->
-      <!-- FLASH MESSAGES -->
-      <!-- ========================================= -->
-
-      {% with messages = get_flashed_messages(with_categories=true) %} {% if
-      messages %} {% for category, message in messages %}
-
-      <div class="message {{ category }}">{{ message }}</div>
-
-      {% endfor %} {% endif %} {% endwith %}
-
-      <!-- ========================================= -->
-      <!-- LOGIN FORM -->
-      <!-- ========================================= -->
-
-      <form method="POST" action="{{ url_for('login') }}">
-        <!-- EMAIL -->
-
-        <div class="form-group">
-          <label for="email"> Email </label>
-
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Enter your email"
-            required
-            autocomplete="email"
-          />
+    <div class="auth-page">
+      <section class="auth-visual" aria-label="Product overview">
+        <div class="auth-brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3.5h8a2 2 0 0 1 2 2v13H6v-13a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M9.5 3.5V2h5v1.5"/></svg>
+          </span>
+          <span><strong>AI Resume Screening</strong><span>Academic recruitment platform</span></span>
         </div>
 
-        <!-- PASSWORD -->
-
-        <div class="form-group">
-          <label for="password"> Password </label>
-
-          <div class="password-wrapper">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-              required
-              autocomplete="current-password"
-            />
-
-            <button
-              type="button"
-              class="toggle-password"
-              id="togglePassword"
-              aria-label="Show password"
-              title="Show password"
-            >
-              👁
-            </button>
+        <div class="auth-copy">
+          <p class="kicker">Smarter first-stage screening</p>
+          <h1>Turn resumes into structured candidate insight.</h1>
+          <p>Extract skills from PDF and DOCX resumes, prepare candidates for job matching, and manage recruitment through role-based workflows.</p>
+          <div class="auth-feature-list">
+            <div class="auth-feature"><strong>Resume Parsing</strong><span>PDF & DOCX processing</span></div>
+            <div class="auth-feature"><strong>Skill Extraction</strong><span>Structured technical skills</span></div>
+            <div class="auth-feature"><strong>AI Matching</strong><span>Planned scoring workflow</span></div>
+            <div class="auth-feature"><strong>Role Based</strong><span>Applicant, recruiter & admin</span></div>
           </div>
         </div>
 
-        <!-- ROLE -->
+        <p class="auth-footnote">Semester Project · Department of Artificial Intelligence & Machine Learning</p>
+      </section>
 
-        <div class="form-group">
-          <label for="role"> Login As </label>
+      <section class="auth-form-panel">
+        <div class="auth-card">
+          <header class="auth-card-header">
+            <span class="eyebrow">Welcome back</span>
+            <h2>Sign in to your workspace</h2>
+            <p>Use the role associated with your registered account.</p>
+          </header>
 
-          <select id="role" name="role" required>
-            <option value="">Select your role</option>
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
 
-            <option value="applicant">Applicant</option>
+          <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+              <label class="form-label" for="email">Email address</label>
+              <input class="form-control" type="email" id="email" name="email" placeholder="name@example.com" required autocomplete="email" />
+            </div>
 
-            <option value="recruiter">Recruiter</option>
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <div class="password-field">
+                <input class="form-control" type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password" />
+                <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" title="Show password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </button>
+              </div>
+            </div>
 
-            <option value="admin">Admin</option>
-          </select>
+            <div class="form-group">
+              <label class="form-label" for="role">Account role</label>
+              <select class="form-select" id="role" name="role" required>
+                <option value="">Select your role</option>
+                <option value="applicant">Applicant</option>
+                <option value="recruiter">Recruiter</option>
+                <option value="admin">Administrator</option>
+              </select>
+              <p class="form-help">Your selected role must match the role stored with your account.</p>
+            </div>
 
-          <p class="role-info">Select the role associated with your account.</p>
+            <button class="btn btn-primary auth-submit" type="submit">
+              Sign in
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </form>
+
+          <p class="auth-switch">New to the system? <a href="{{ url_for('register') }}">Create an account</a></p>
         </div>
-
-        <!-- LOGIN BUTTON -->
-
-        <button type="submit" class="login-button">Login</button>
-      </form>
-
-      <!-- ========================================= -->
-      <!-- REGISTER -->
-      <!-- ========================================= -->
-
-      <div class="register-link">
-        Don't have an account?
-
-        <a href="{{ url_for('register') }}"> Create Account </a>
-      </div>
+      </section>
     </div>
-
-    <!-- ============================================= -->
-    <!-- PASSWORD SHOW / HIDE JAVASCRIPT -->
-    <!-- ============================================= -->
-
-    <script>
-      const passwordInput = document.getElementById("password");
-
-      const togglePassword = document.getElementById("togglePassword");
-
-      togglePassword.addEventListener("click", function () {
-        if (passwordInput.type === "password") {
-          passwordInput.type = "text";
-
-          togglePassword.textContent = "👁";
-
-          togglePassword.setAttribute("aria-label", "Hide password");
-
-          togglePassword.setAttribute("title", "Hide password");
-        } else {
-          passwordInput.type = "password";
-
-          togglePassword.textContent = "👁";
-
-          togglePassword.setAttribute("aria-label", "Show password");
-
-          togglePassword.setAttribute("title", "Show password");
-        }
-      });
-    </script>
   </body>
 </html>

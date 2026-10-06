@@ -1,0 +1,12 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><span class="eyebrow">Screening module</span><h1>Candidate screening</h1><p>This page is prepared for compatibility scores, skill gaps, and candidate ranking.</p></div>
+  <div class="header-meta"><span class="badge planned">Planned module</span></div>
+</header>
+<section class="panel">
+  <div class="panel-header"><div><h2>Candidate list</h2><p>Ranking data will appear after the matching engine is integrated.</p></div></div>
+  <div class="empty-state"><div><span class="empty-icon">—</span><h3>No screening data yet</h3><p>Connect the resume-to-job matching and scoring modules to populate this view.</p></div></div>
+</section>
+{% endblock %}

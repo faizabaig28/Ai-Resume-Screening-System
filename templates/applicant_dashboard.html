@@ -1,252 +1,125 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
+{% extends "base_dashboard.html" %}
+{% block title %}Applicant Dashboard{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Applicant workspace</span>
+      <h1>Welcome, {{ name }}</h1>
+      <p>Manage your resume and prepare your profile for AI-assisted job matching.</p>
+    </div>
+    <div class="header-meta">
+      <span class="status-pill"><span class="status-dot"></span> Resume processing active</span>
+    </div>
+  </header>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <section class="action-grid" style="margin-bottom: 20px;">
+    <article class="action-card disabled">
+      <div class="action-card-top">
+        <span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4zM8 7V5h8v2M8 11h8M8 15h5"/></svg></span>
+        <span class="badge planned">Planned</span>
+      </div>
+      <h3>Browse Jobs</h3>
+      <p>Explore job openings and compare your profile with required skills.</p>
+    </article>
 
-    <title>Applicant Dashboard</title>
+    <article class="action-card disabled">
+      <div class="action-card-top">
+        <span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span>
+        <span class="badge planned">Planned</span>
+      </div>
+      <h3>Application Tracking</h3>
+      <p>Follow submitted applications, screening status, and recruiter decisions.</p>
+    </article>
 
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
-    />
+    <article class="action-card disabled">
+      <div class="action-card-top">
+        <span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h16v14zM8 9h8M8 13h5"/></svg></span>
+        <span class="badge live">Available</span>
+      </div>
+      <h3>Resume Analysis</h3>
+      <p>Upload PDF or DOCX resumes and extract technical skills automatically.</p>
+    </article>
 
-    <style>
-      body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: #f4f6f8;
-      }
+    <article class="action-card disabled">
+      <div class="action-card-top">
+        <span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>
+        <span class="badge planned">Planned</span>
+      </div>
+      <h3>Notifications</h3>
+      <p>Receive updates about screening, shortlisting, and final application status.</p>
+    </article>
+  </section>
 
-      .topbar {
-        background: #222;
-        color: white;
-        padding: 18px 30px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .topbar h1 {
-        margin: 0;
-        font-size: 22px;
-      }
-
-      .logout-btn {
-        color: white;
-        text-decoration: none;
-        background: #444;
-        padding: 9px 16px;
-        border-radius: 6px;
-      }
-
-      main {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 35px 25px;
-      }
-
-      .welcome h2 {
-        margin-bottom: 5px;
-      }
-
-      .welcome p {
-        color: #666;
-      }
-
-      .message {
-        padding: 13px;
-        margin: 20px 0;
-        border-radius: 7px;
-      }
-
-      .message.success {
-        background: #e5f7e9;
-        color: #176b2c;
-      }
-
-      .message.error {
-        background: #ffe5e5;
-        color: #b00020;
-      }
-
-      .actions {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 20px;
-        margin-top: 30px;
-      }
-
-      .action-card {
-        background: white;
-        padding: 25px;
-        border-radius: 10px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-      }
-
-      .action-card h3 {
-        margin-top: 0;
-      }
-
-      .action-card p {
-        color: #666;
-      }
-
-      .resume-section {
-        margin-top: 30px;
-        background: white;
-        padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-      }
-
-      .resume-section h3 {
-        margin-top: 0;
-      }
-
-      .resume-section p {
-        color: #666;
-      }
-
-      .upload-btn {
-        display: inline-block;
-        padding: 12px 20px;
-        background: #222;
-        color: white;
-        text-decoration: none;
-        border-radius: 6px;
-        margin-top: 10px;
-      }
-
-      .upload-btn:hover {
-        background: #444;
-      }
-
-      .resume-info {
-        margin-top: 25px;
-        padding: 20px;
-        background: #f7f7f7;
-        border-radius: 8px;
-      }
-
-      .skills {
-        margin-top: 15px;
-      }
-
-      .skill {
-        display: inline-block;
-        background: #222;
-        color: white;
-        padding: 6px 10px;
-        margin: 4px;
-        border-radius: 15px;
-        font-size: 13px;
-      }
-
-      @media (max-width: 800px) {
-        .actions {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
-
-      @media (max-width: 500px) {
-        .actions {
-          grid-template-columns: 1fr;
-        }
-
-        main {
-          padding: 20px;
-        }
-      }
-    </style>
-  </head>
-
-  <body>
-    <header class="topbar">
-      <h1>Applicant Dashboard</h1>
-
-      <a href="{{ url_for('logout') }}" class="logout-btn"> Logout </a>
-    </header>
-
-    <main>
-      <section class="welcome">
-        <h2>Welcome, {{ name }}</h2>
-
-        <p>Find suitable jobs and submit your applications.</p>
-      </section>
-
-      {% with messages = get_flashed_messages(with_categories=true) %} {% if
-      messages %} {% for category, message in messages %}
-
-      <div class="message {{ category }}">{{ message }}</div>
-
-      {% endfor %} {% endif %} {% endwith %}
-
-      <section class="actions">
-        <div class="action-card">
-          <h3>Browse Jobs</h3>
-
-          <p>View available job opportunities.</p>
+  <section class="two-column">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Resume upload</h2>
+          <p>Supported formats: PDF and DOCX</p>
         </div>
-
-        <div class="action-card">
-          <h3>My Applications</h3>
-
-          <p>Track your submitted applications.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>My Resume</h3>
-
-          <p>Upload and manage your resume.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>Notifications</h3>
-
-          <p>View selection and application updates.</p>
-        </div>
-      </section>
-
-      <section class="resume-section">
-        <h3>Resume</h3>
-
-        <p>
-          Upload your latest PDF or DOCX resume. The system will extract the
-          text and identify your skills.
-        </p>
-            <a href="{{ url_for('applicant_dashboard') }}" class="upload-btn"></a>
-        
-          Upload Resume
-        </a>
-
-        {% if resume_filename %}
-
-        <div class="resume-info">
-          <strong> Uploaded Resume: </strong>
-
-          <span> {{ resume_filename }} </span>
-
-          {% if extracted_skills %}
-
-          <div class="skills">
-            <strong> Extracted Skills: </strong>
-
-            <br />
-
-            {% for skill in extracted_skills %}
-
-            <span class="skill"> {{ skill }} </span>
-
-            {% endfor %}
+        <span class="badge live">Implemented</span>
+      </div>
+      <div class="resume-upload">
+        <form action="{{ url_for('upload_resume') }}" method="POST" enctype="multipart/form-data">
+          <div class="dropzone" data-dropzone>
+            <div>
+              <span class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg>
+              </span>
+              <strong>Upload your latest resume</strong>
+              <p>Drag and drop a file here, or choose one from your device.</p>
+              <label class="file-trigger" for="resume">Choose file</label>
+              <input class="file-input" id="resume" type="file" name="resume" accept=".pdf,.docx" required data-resume-input />
+              <p class="file-name" data-file-name>No file selected</p>
+            </div>
           </div>
+          <div class="upload-actions">
+            <small>The system extracts text first, then identifies skills from the configured skill knowledge base.</small>
+            <button class="btn btn-primary" type="submit">
+              Analyze resume
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
+    <aside class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Resume profile</h2>
+          <p>Latest processed document</p>
+        </div>
+      </div>
+      {% if resume_filename %}
+      <div class="resume-summary">
+        <div class="resume-file">
+          <span class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l4 4v14H7zM14 3v5h5"/></svg></span>
+          <span>
+            <strong title="{{ resume_filename }}">{{ resume_filename }}</strong>
+            <span>Successfully processed</span>
+          </span>
+        </div>
+        <div class="skills-block">
+          <h4>Extracted skills</h4>
+          {% if extracted_skills %}
+          <div class="skills-list">
+            {% for skill in extracted_skills %}<span class="skill-tag">{{ skill }}</span>{% endfor %}
+          </div>
+          {% else %}
+          <p style="margin-top:10px;color:var(--muted);font-size:11px;">No configured technical skills were identified in this resume.</p>
           {% endif %}
         </div>
-
-        {% endif %}
-      </section>
-    </main>
-  </body>
-</html>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div>
+          <span class="empty-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l4 4v14H7zM14 3v5h5M10 13h5M10 17h4"/></svg></span>
+          <h3>No resume analyzed yet</h3>
+          <p>Upload a document to create your extracted skills profile.</p>
+        </div>
+      </div>
+      {% endif %}
+    </aside>
+  </section>
+{% endblock %}

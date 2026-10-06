@@ -1,75 +1,54 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
+{% extends "base_dashboard.html" %}
+{% block title %}Administrator Dashboard{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">System administration</span>
+      <h1>Welcome, {{ name }}</h1>
+      <p>Monitor registered users and oversee the recruitment platform as additional workflow modules are added.</p>
+    </div>
+    <div class="header-meta"><span class="status-pill"><span class="status-dot"></span> System operational</span></div>
+  </header>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Total applicants</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5.5 20c.4-4.1 2.5-6.2 6.5-6.2s6.1 2.1 6.5 6.2"/></svg></span></div>
+      <p class="stat-value">{{ applicant_count }}</p><p class="stat-note">Registered applicant accounts</p>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Total recruiters</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4zM8 7V5h8v2M8 12h8"/></svg></span></div>
+      <p class="stat-value">{{ recruiter_count }}</p><p class="stat-note">Registered recruiter accounts</p>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Notifications</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span></div>
+      <p class="stat-value">{{ notification_count }}</p><p class="stat-note">Stored workflow notifications</p>
+    </article>
+  </section>
 
-    <title>Admin Dashboard</title>
-
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
-    />
-  </head>
-
-  <body>
-    <header class="topbar">
-      <h1>System Administrator</h1>
-
-      <a href="{{ url_for('logout') }}" class="logout-btn"> Logout </a>
-    </header>
-
-    <main>
-      <h2>Welcome, {{ name }}</h2>
-
-      <p>Monitor and oversee the complete recruitment system.</p>
-
-      <section class="stats">
-        <div class="stat-card">
-          <h3>Total Applicants</h3>
-
-          <p>{{ applicant_count }}</p>
-        </div>
-
-        <div class="stat-card">
-          <h3>Total Recruiters</h3>
-
-          <p>{{ recruiter_count }}</p>
-        </div>
-
-        <div class="stat-card">
-          <h3>Notifications</h3>
-
-          <p>{{ notification_count }}</p>
-        </div>
-      </section>
-
-      <section class="actions">
-        <div class="action-card">
-          <h3>Manage Users</h3>
-
-          <p>Monitor applicants and recruiters.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>Recruiter Recommendations</h3>
-
-          <p>Review candidates recommended by recruiters.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>Notifications</h3>
-
-          <p>Manage selection and recruitment notifications.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>System Overview</h3>
-
-          <p>Monitor activity across the recruitment platform.</p>
-        </div>
-      </section>
-    </main>
-  </body>
-</html>
+  <section class="panel">
+    <div class="panel-header">
+      <div><h2>Administration modules</h2><p>Current overview and planned workflow controls</p></div>
+      <span class="badge live">Overview active</span>
+    </div>
+    <div class="panel-body">
+      <div class="action-grid">
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3.5 19c.4-3.5 2.2-5.3 5.5-5.3s5.1 1.8 5.5 5.3M14.5 14.2c2.9-.4 4.8 1.2 5.2 4"/></svg></span><span class="badge planned">Planned</span></div>
+          <h3>User Management</h3><p>Review applicant and recruiter accounts from a centralized administration interface.</p>
+        </article>
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 13 4 4L19 7"/></svg></span><span class="badge planned">Planned</span></div>
+          <h3>Recruiter Recommendations</h3><p>Review recommended candidates after recruiter screening and ranking.</p>
+        </article>
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="badge planned">Planned</span></div>
+          <h3>Decision Notifications</h3><p>Manage selection, rejection, and application-status communication.</p>
+        </article>
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg></span><span class="badge planned">Planned</span></div>
+          <h3>System Reporting</h3><p>Summarize recruitment activity, screening outcomes, and model evaluation metrics.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+{% endblock %}

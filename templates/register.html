@@ -2,274 +2,105 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+    <meta name="theme-color" content="#111827" />
     <title>Register | AI Resume Screening System</title>
-
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
-    />
-
-    <style>
-      /* ================================
-           PASSWORD FIELD
-        ================================= */
-
-      .password-wrapper {
-        position: relative;
-        width: 100%;
-      }
-
-      .password-wrapper input {
-        width: 100%;
-        padding: 12px 45px 12px 12px;
-      }
-
-      /* ================================
-           PASSWORD SHOW/HIDE BUTTON
-        ================================= */
-
-      .login-box .password-toggle {
-        position: absolute;
-
-        right: 10px;
-        top: 50%;
-
-        transform: translateY(-50%);
-
-        width: 32px;
-        height: 32px;
-
-        margin: 0;
-        padding: 0;
-
-        border: none;
-        background: transparent;
-
-        color: #555;
-
-        font-size: 17px;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        cursor: pointer;
-
-        box-shadow: none;
-      }
-
-      .login-box .password-toggle:hover {
-        background: transparent;
-        color: #000;
-      }
-
-      /* ================================
-           PASSWORD REQUIREMENTS
-        ================================= */
-
-      .password-requirements {
-        margin-top: 7px;
-        margin-bottom: 15px;
-
-        font-size: 12px;
-        color: #666;
-
-        line-height: 1.5;
-      }
-
-      .password-requirements p {
-        margin: 2px 0;
-      }
-
-      /* ================================
-           ROLE INFORMATION
-        ================================= */
-
-      .role-info {
-        font-size: 12px;
-        color: #666;
-
-        margin-top: 6px;
-        margin-bottom: 5px;
-
-        line-height: 1.4;
-      }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script defer src="{{ url_for('static', filename='js/script.js') }}"></script>
   </head>
-
   <body>
-    <div class="login-container">
-      <div class="login-box">
-        <h1>Create Account</h1>
+    <div class="auth-page">
+      <section class="auth-visual" aria-label="Product overview">
+        <div class="auth-brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3.5h8a2 2 0 0 1 2 2v13H6v-13a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M9.5 3.5V2h5v1.5"/></svg>
+          </span>
+          <span><strong>AI Resume Screening</strong><span>Academic recruitment platform</span></span>
+        </div>
 
-        <p class="subtitle">AI Resume Screening System</p>
-
-        <!-- ================================
-             FLASH MESSAGES
-        ================================= -->
-
-        {% with messages = get_flashed_messages(with_categories=true) %} {% for
-        category, message in messages %}
-
-        <div class="message {{ category }}">{{ message }}</div>
-
-        {% endfor %} {% endwith %}
-
-        <!-- ================================
-             REGISTRATION FORM
-        ================================= -->
-
-        <form method="POST" action="{{ url_for('register') }}">
-          <!-- FULL NAME -->
-
-          <label for="name"> Full Name </label>
-
-          <input
-            type="text"
-            id="name"
-            name="name"
-            placeholder="Enter your full name"
-            autocomplete="name"
-            required
-          />
-
-          <!-- EMAIL -->
-
-          <label for="email"> Email </label>
-
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Enter your email"
-            autocomplete="email"
-            required
-          />
-
-          <!-- PASSWORD -->
-
-          <label for="password"> Password </label>
-
-          <div class="password-wrapper">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Create a password"
-              autocomplete="new-password"
-              required
-            />
-
-            <button
-              type="button"
-              class="password-toggle"
-              onclick="togglePassword('password', this)"
-              aria-label="Show password"
-              title="Show password"
-            >
-              👁
-            </button>
+        <div class="auth-copy">
+          <p class="kicker">One platform, three workflows</p>
+          <h1>Build a clearer path from application to screening.</h1>
+          <p>Applicants submit resumes, recruiters evaluate matching results, and administrators oversee the recruitment workflow from one consistent system.</p>
+          <div class="auth-feature-list">
+            <div class="auth-feature"><strong>Applicant</strong><span>Upload & analyze resumes</span></div>
+            <div class="auth-feature"><strong>Recruiter</strong><span>Jobs, matching & ranking</span></div>
+            <div class="auth-feature"><strong>Administrator</strong><span>Oversight & notifications</span></div>
+            <div class="auth-feature"><strong>AI / ML Ready</strong><span>TF-IDF & scoring roadmap</span></div>
           </div>
+        </div>
 
-          <!-- PASSWORD REQUIREMENTS -->
+        <p class="auth-footnote">Secure passwords · Role-based access · Structured resume processing</p>
+      </section>
 
-          <div class="password-requirements">
-            <p>• Minimum 8 characters</p>
+      <section class="auth-form-panel">
+        <div class="auth-card">
+          <header class="auth-card-header">
+            <span class="eyebrow">Get started</span>
+            <h2>Create your account</h2>
+            <p>Register as an applicant or recruiter. Administrator accounts are created separately.</p>
+          </header>
 
-            <p>• At least one uppercase letter</p>
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
 
-            <p>• At least one lowercase letter</p>
+          <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+              <label class="form-label" for="name">Full name</label>
+              <input class="form-control" type="text" id="name" name="name" placeholder="Your full name" autocomplete="name" required />
+            </div>
 
-            <p>• At least one number</p>
+            <div class="form-group">
+              <label class="form-label" for="email">Email address</label>
+              <input class="form-control" type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" required />
+            </div>
 
-            <p>• At least one special character</p>
-          </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <div class="password-field">
+                  <input class="form-control" type="password" id="password" name="password" placeholder="Create password" autocomplete="new-password" required />
+                  <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Show password" title="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="confirm_password">Confirm password</label>
+                <div class="password-field">
+                  <input class="form-control" type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" autocomplete="new-password" required />
+                  <button class="password-toggle" type="button" data-password-toggle="confirm_password" aria-label="Show password" title="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
 
-          <!-- CONFIRM PASSWORD -->
+            <div class="password-rules" aria-label="Password requirements">
+              <span>8+ characters</span><span>Uppercase letter</span><span>Lowercase letter</span><span>Number + special character</span>
+            </div>
 
-          <label for="confirm_password"> Confirm Password </label>
+            <div class="form-group">
+              <label class="form-label" for="role">Register as</label>
+              <select class="form-select" id="role" name="role" required>
+                <option value="">Select your role</option>
+                <option value="applicant">Applicant</option>
+                <option value="recruiter">Recruiter</option>
+              </select>
+              <p class="form-help">Admin registration is intentionally disabled for standard users.</p>
+            </div>
 
-          <div class="password-wrapper">
-            <input
-              type="password"
-              id="confirm_password"
-              name="confirm_password"
-              placeholder="Re-enter your password"
-              autocomplete="new-password"
-              required
-            />
+            <button class="btn btn-primary auth-submit" type="submit">Create account</button>
+          </form>
 
-            <button
-              type="button"
-              class="password-toggle"
-              onclick="togglePassword('confirm_password', this)"
-              aria-label="Show password"
-              title="Show password"
-            >
-              👁
-            </button>
-          </div>
-
-          <!-- ROLE -->
-
-          <label for="role"> Register As </label>
-
-          <select id="role" name="role" required>
-            <option value="">Select your role</option>
-
-            <option value="applicant">Applicant</option>
-
-            <option value="recruiter">Recruiter</option>
-          </select>
-
-          <p class="role-info">
-            Admin accounts are created separately by the system administrator.
-          </p>
-
-          <!-- CREATE ACCOUNT -->
-
-          <button type="submit">Create Account</button>
-        </form>
-
-        <!-- LOGIN LINK -->
-
-        <p class="register-text">
-          Already have an account?
-
-          <a href="{{ url_for('login') }}"> Login </a>
-        </p>
-      </div>
+          <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+        </div>
+      </section>
     </div>
-
-    <!-- ================================
-     PASSWORD TOGGLE JAVASCRIPT
-================================= -->
-
-    <script>
-      function togglePassword(fieldId, button) {
-        const passwordField = document.getElementById(fieldId);
-
-        if (passwordField.type === "password") {
-          passwordField.type = "text";
-
-          button.textContent = "🙈";
-
-          button.setAttribute("aria-label", "Hide password");
-
-          button.setAttribute("title", "Hide password");
-        } else {
-          passwordField.type = "password";
-
-          button.textContent = "👁";
-
-          button.setAttribute("aria-label", "Show password");
-
-          button.setAttribute("title", "Show password");
-        }
-      }
-    </script>
   </body>
 </html>

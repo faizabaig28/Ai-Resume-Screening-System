@@ -1,51 +1,54 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
+{% extends "base_dashboard.html" %}
+{% block title %}Recruiter Dashboard{% endblock %}
+{% block content %}
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Recruiter workspace</span>
+      <h1>Welcome, {{ name }}</h1>
+      <p>Manage the screening workflow as job processing, matching, and ranking modules are integrated.</p>
+    </div>
+    <div class="header-meta"><span class="status-pill"><span class="status-dot"></span> Core platform online</span></div>
+  </header>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <section class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Active jobs</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4zM8 7V5h8v2"/></svg></span></div>
+      <p class="stat-value">—</p><p class="stat-note">Job module planned</p>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Candidates</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-3.5 2.2-5.3 5.5-5.3s5.1 1.8 5.5 5.3"/></svg></span></div>
+      <p class="stat-value">—</p><p class="stat-note">Candidate workflow planned</p>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span class="stat-label">Screened</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 13 4 4L19 7"/></svg></span></div>
+      <p class="stat-value">—</p><p class="stat-note">AI scoring in development</p>
+    </article>
+  </section>
 
-    <title>Recruiter Dashboard</title>
-
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}"
-    />
-  </head>
-
-  <body>
-    <header class="topbar">
-      <h1>Recruiter Dashboard</h1>
-
-      <a href="{{ url_for('logout') }}" class="logout-btn"> Logout </a>
-    </header>
-
-    <main>
-      <h2>Welcome, {{ name }}</h2>
-
-      <p>Manage jobs and evaluate applicants using AI screening.</p>
-
-      <div class="actions">
-        <div class="action-card">
-          <h3>Create Job</h3>
-          <p>Create a job and define required skills.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>Applicants</h3>
-          <p>View candidates who applied for your jobs.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>AI Screening</h3>
-          <p>View candidate matching scores and skill gaps.</p>
-        </div>
-
-        <div class="action-card">
-          <h3>Send Recommendation</h3>
-          <p>Recommend selected candidates to the administrator.</p>
-        </div>
+  <section class="panel">
+    <div class="panel-header">
+      <div><h2>Recruitment workflow</h2><p>Planned recruiter-side modules for the semester system</p></div>
+      <span class="badge planned">In development</span>
+    </div>
+    <div class="panel-body">
+      <div class="action-grid">
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v12H4zM8 7V5h8v2M12 11v5M9.5 13.5h5"/></svg></span><span class="badge planned">Next</span></div>
+          <h3>Create Job</h3><p>Define a job description, required skills, and save the vacancy for candidate matching.</p>
+        </article>
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3.5 19c.4-3.5 2.2-5.3 5.5-5.3s5.1 1.8 5.5 5.3M14.5 14.2c2.9-.4 4.8 1.2 5.2 4"/></svg></span><span class="badge planned">Planned</span></div>
+          <h3>Candidate Pool</h3><p>Review applicants and their extracted skills for each available job.</p>
+        </article>
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 9 13l3 3 7-8M15 8h4v4"/></svg></span><span class="badge planned">AI / ML</span></div>
+          <h3>Screening & Ranking</h3><p>Compare resume and job features using similarity scoring, then rank candidates.</p>
+        </article>
+        <article class="action-card disabled">
+          <div class="action-card-top"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5 9 16l10-10M5 20h14"/></svg></span><span class="badge planned">Planned</span></div>
+          <h3>Recommendations</h3><p>Forward recruiter recommendations to the administrator for final workflow review.</p>
+        </article>
       </div>
-    </main>
-  </body>
-</html>
+    </div>
+  </section>
+{% endblock %}
