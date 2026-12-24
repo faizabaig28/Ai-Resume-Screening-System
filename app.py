@@ -30,7 +30,10 @@ from backend.skill_extractor import extract_skills
 app = Flask(__name__)
 
 # Secret key used for login sessions
-app.secret_key = "change-this-secret-key-later"
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "local-development-secret-change-this"
+)
 
 
 # ============================================================
@@ -1037,5 +1040,7 @@ def logout():
 if __name__ == "__main__":
 
     app.run(
-        debug=True
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=os.environ.get("FLASK_DEBUG") == "1"
     )
